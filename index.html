@@ -281,6 +281,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
 .p-kop h3{font-weight:500;font-size:clamp(28px,2.4vw,34px);line-height:1.1;text-wrap:balance}
 .p-stap{color:var(--inkt-flauw);white-space:nowrap}
 .p-voet{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--lijn)}
+.p-voet:empty{display:none}
 .p-voet .rechts{margin-left:auto}
 
 .keuzes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -888,7 +889,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
     var laatste = id === 'overzicht';
     var link = laatste ? calLink() : null;
     paneel.innerHTML =
-      '<div class="p-kop"><h3>' + TITELS[id] + '</h3><span class="p-stap kl">Stap ' + (S.stap + 1) + ' van ' + lijst.length + '</span></div>' +
+      '<div class="p-kop"><h3 tabindex="-1" style="outline:none">' + TITELS[id] + '</h3><span class="p-stap kl">Stap ' + (S.stap + 1) + ' van ' + lijst.length + '</span></div>' +
       (melding ? '<p class="melding" role="alert">' + esc(melding) + '</p>' : '') +
       stapHtml(id, f) +
       '<div class="p-voet">' +
@@ -897,7 +898,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
           ? (link
               ? '<a class="knop vol rechts" href="' + esc(link) + '" target="_blank" rel="noopener">Kies een tijd</a>'
               : '<span class="knop vol rechts" aria-disabled="true" style="opacity:.4">Agenda volgt</span>')
-          : '<button type="button" class="knop vol rechts" data-actie="verder">Verder</button>') +
+          : (id === 'adres' || !Object.keys(f).length ? '<button type="button" class="knop vol rechts" data-actie="verder">Verder</button>' : '')) +
       '</div>';
   }
 
@@ -910,10 +911,27 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
     if(top < 80 || top > window.innerHeight * 0.6) window.scrollBy({top:top - 100, behavior: rustig ? 'auto' : 'smooth'});
   }
 
+  /* Na een keuze gaat de planner vanzelf door. De korte pauze laat zien wat
+     er gekozen is, en vangt een dubbele klik op, zodat die niet meteen iets
+     in de volgende stap kiest. Een keuze die niet kan (een man, op locatie)
+     blijft staan met de uitleg erbij. */
+  var wacht = null;
+  function volgende(){
+    S.toonFouten = false; S.stap++;
+    render(); paneelInBeeld();
+    var kop = paneel.querySelector('h3');
+    if(kop) kop.focus({preventScroll:true});
+  }
+  function naKeuze(){
+    render();
+    if(Object.keys(fouten(stappen()[S.stap])).length) return;
+    wacht = setTimeout(function(){ wacht = null; volgende(); }, 300);
+  }
+
   /* ---------- bediening ---------- */
   paneel.addEventListener('click', function(e){
     var knop = e.target.closest('[data-actie]');
-    if(!knop || knop.disabled) return;
+    if(!knop || knop.disabled || wacht) return;
     var actie = knop.dataset.actie, id = stappen()[S.stap];
     S.melding = '';
     if(actie === 'soort'){ S.soort = knop.dataset.waarde; S.toonFouten = false; }
@@ -923,11 +941,10 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
     else if(actie === 'terug'){ S.stap = Math.max(0, S.stap - 1); S.toonFouten = false; render(); paneelInBeeld(); return; }
     else if(actie === 'verder'){
       if(Object.keys(fouten(id)).length){ S.toonFouten = true; render(); return; }
-      S.toonFouten = false; S.stap++;
-      render(); paneelInBeeld();
+      volgende();
       return;
     }
-    render();
+    naKeuze();
   });
 
   paneel.addEventListener('input', function(e){
@@ -948,6 +965,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
   document.addEventListener('click', function(e){
     var kies = e.target.closest('[data-kies],[data-kies-beh],[data-kies-massage]');
     if(!kies) return;
+    clearTimeout(wacht); wacht = null;
     if(kies.dataset.kies){
       S.soort = kies.dataset.kies;
       S.stap = 1;
