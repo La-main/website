@@ -1,29 +1,22 @@
 # Website La Main
 
-> ## ⚠️ DE SITE STAAT NIET ONLINE (29-10-2026)
+> ## Deze tak `nieuw` is de werkversie (30-12-2026)
 >
-> Op `la-main.nl` staat een "binnenkort online"-pagina met alleen het logo en
-> `noindex`. De mappen `foto/` en `video/` zijn uit deze map gehaald, zodat er
-> geen beeldmateriaal meer publiek staat.
+> Hier staat de site zoals hij **1 januari 2027 om 00:00 live gaat**. Dat
+> gebeurt vanzelf: een taak op de pc van Robbie zet deze tak dan op `main`, en
+> daarmee op la-main.nl. Tot dat moment staat op `main` nog de "binnenkort
+> online"-pagina.
 >
-> **`index.html` in deze map is dus NIET de site** — het is die ene pagina. De
-> echte site staat ongewijzigd in `la-main-opzetjes\pagina-h\index.html` en in
-> de geschiedenis op commit `4dfb1d1`.
+> **Wijzig dus hier, op `nieuw`, en niet op `main`.** Komt er tussentijds iets
+> op `main` terecht, dan loopt de livegang om middernacht vast.
 >
-> **Weer online, één commando:**
+> Robbie bouwt deze tak uit een eigen kopie
+> (`la-main-opzetjes\pagina-h\index.html`). Zijn script stopt uit zichzelf als
+> het werk van een ander overschreven zou worden, maar laat het hem even weten
+> als je `index.html` verandert, dan houdt hij zijn kopie gelijk.
 >
-> ```powershell
-> powershell C:\Users\Robbi\Projects\la-main-opzetjes\bron\weer-online.ps1
-> ```
->
-> Dat bouwt, controleert en pusht. Met `-droog` bouwt hij alleen.
-> Terug naar de binnenkort-pagina gaat met `bron\offline.ps1`.
->
-> **Alleen doen als Robbie er uitdrukkelijk om vraagt.**
->
-> Domein, HTTPS en de mail op `info@la-main.nl` zijn niet geraakt.
-> **Let op: `cal.com/la-main` staat nog wél publiek** — daar kan nog geboekt
-> worden. Wil je dat ook stil, verberg dan de drie afspraaktypen in Cal.com.
+> Gaat er iets mis met deze tak, dan gaat de markering `veilig-1-januari` live:
+> de versie van 30 december. De site staat er dan in elk geval.
 
 De site van La Main, massage in Eindhoven en Nuenen. Eén pagina met een
 afspraakplanner. Geen framework en geen bouwstap: `index.html` openen en het
@@ -35,7 +28,7 @@ aan, zoekmachines mogen erin sinds 09-10-2026).
 | Bestand | Wat het is |
 |---|---|
 | `index.html` | De hele pagina: opmaak, teksten en de planner. |
-| `foto/` | Veertien beelden uit de eigen fotoshoot van 15-10-2026. |
+| `foto/` | Vijftien beelden uit de eigen fotoshoot van 15-10-2026. |
 | `video/` | `la-main.mp4`: de film van 40 seconden met geluid (720x1280, 6,9 MB) plus het stilstaande beeld ervoor. `kop-telefoon.mp4`: de eerste 10 seconden zonder geluid (0,9 MB) voor de kop op de telefoon. |
 | `Shoot/` | De onbewerkte bestanden van de shoot: 111 foto's en twee films, samen 2,7 GB. Staat in `.gitignore` en gaat dus **niet** mee naar GitHub. |
 | `lettertypes/` + `lettertypes.css` | Prata, Cormorant Garamond en Montserrat, in de site zelf. Er wordt niets bij Google opgehaald. |
@@ -44,21 +37,24 @@ aan, zoekmachines mogen erin sinds 09-10-2026).
 ## Wijzigen en publiceren
 
 De pagina wordt gebouwd uit de werkversie in
-`C:\Users\Robbi\Projects\la-main-opzetjes\pagina-h\index.html`. Daar wijzig je,
-nooit rechtstreeks in deze map:
+`C:\Users\Robbi\Projects\la-main-opzetjes\pagina-h\index.html`. Eén commando
+bouwt, telt na en zet het op deze tak:
 
 ```powershell
-C:\Users\Robbi\Projects\la-main-opzetjes\bron\bouw-site.ps1 -vindbaar
-git -C C:\Users\Robbi\Projects\la-main-nl add -A
-git -C C:\Users\Robbi\Projects\la-main-nl commit -m "beschrijving"
-git -C C:\Users\Robbi\Projects\la-main-nl push
+C:\Users\Robbi\Projects\la-main-opzetjes\bron\naar-de-tak.ps1
 ```
 
-`-vindbaar` hoort er altijd bij; zonder die vlag komt de regel `noindex` terug
-en valt de site uit Google. Na ongeveer een minuut staat het online. Pushen gaat
-met een eigen sleutel (`~/.ssh/la-main`), die als implementatiesleutel met
-schrijfrechten in de repository staat. Daardoor is er geen wachtwoord of token
-nodig.
+Dat haalt eerst op wat anderen aan de tak hebben gedaan en stopt als hun werk
+overschreven zou worden. Met `-droog` bouwt hij alleen.
+
+Live zetten doet `bron\live-1-januari.ps1`: die zet deze tak op `main`. Op
+1 januari om 00:00 draait dat vanzelf (geplande taak "La Main live 1 januari",
+logboek in `la-main-opzetjes\live-1-januari.log`). Daarna is `main` de site en
+is deze tak niet meer nodig.
+
+Pushen gaat met een eigen sleutel (`~/.ssh/la-main`), die als
+implementatiesleutel met schrijfrechten in de repository staat. Daardoor is er
+geen wachtwoord of token nodig.
 
 ## Mail
 
@@ -74,11 +70,17 @@ stuurt de klant daarna door naar Cal.com. Daar kiest de klant dag en tijd, en de
 afspraak komt in de agenda **Werk** van Danny (iCloud). Zij beheert haar agenda
 dus zelf.
 
-| Afspraaktype | URL | Dagen en tijden | Marge vooraf | Marge erna |
+| Afspraaktype | URL | Dagen en tijden | Pauze erna | Tijdslot-interval |
 |---|---|---|---|---|
-| Salon Eindhoven | `salon-eindhoven` | ma, wo 09:00 – 17:00 | — | 15 min |
-| Salon Nuenen | `salon-nuenen` | di 09:00 – 17:00 | — | 15 min |
-| Op locatie | `op-locatie` | ma, di, wo 19:00 – 22:00 · do 09:00 – 17:00 én 19:00 – 22:00 · vr 09:00 – 17:00 | 30 min | 30 min |
+| Salon Eindhoven | `salon-eindhoven` | ma, wo 09:00 – 17:00 | 15 min | 15 min |
+| Salon Nuenen | `salon-nuenen` | di 09:00 – 17:00 | 15 min | 15 min |
+| Op locatie | `op-locatie` | ma, di, wo 19:00 – 22:00 · do 09:00 – 17:00 én 19:00 – 22:00 · vr 09:00 – 17:00 | 60 min | 60 min |
+| Op locatie · duo | `op-locatie-duo` | hetzelfde, maar de avonden tot **23:00** | 60 min | 60 min |
+
+Het **tijdslot-interval** is de belangrijkste instelling. Zonder die instelling
+zet Cal.com de starttijden op een raster ter grootte van de gekozen duur: bij
+twee uur op locatie was dan alleen 19:00 boekbaar en 20:00 niet. Met een
+interval van 60 minuten kan er elk heel uur begonnen worden.
 
 Weekenden dicht. Minimaal 12 uur van tevoren boeken. Alle drie vragen om naam,
 e-mail, **telefoonnummer (verplicht)** en **welke massage**. Op locatie vraagt
@@ -88,8 +90,12 @@ daarnaast **voor wie** en moet Danny elke aanvraag zelf goedkeuren
 - Eén afspraaktype per plek. De site geeft de gekozen duur mee als
   `?duration=`, de berekening als `?notes=` en bij op locatie het adres van de
   klant als `?location=`.
-- Op locatie kan 60 tot 240 minuten, zodat een **stel** twee behandelingen na
-  elkaar kan nemen zonder dat ze twee keer rijdt.
+- Een **stel** gaat naar het eigen afspraaktype `op-locatie-duo`: twee
+  behandelingen direct na elkaar, door Danny alleen. Dat type kan 120 tot 240
+  minuten en heeft 's avonds een uur langer de tijd (tot 23:00). Het gewone
+  `op-locatie` doet 60, 90 of 120 minuten voor één persoon.
+- Een duo kan **niet in de salon**: er is één behandelkamer, dus de ander zou een
+  uur moeten wachten. De planner biedt het daar ook niet aan.
 - Gratis abonnement volstaat. Het logo van Cal.com blijft onderaan staan.
 - Cal.com rekent **niets** met reisafstand. De marges hierboven zijn vast.
 - **Geen vragen over gezondheid, blessures of zwangerschap in Cal.com**: dat
@@ -103,7 +109,12 @@ locatie) adres → overzicht.
 
 - **Vier massages**, alle vier dezelfde prijs: ontspanningsmassage, ontspanning
   met cuppen, alleen cuppen, zwangerschapsmassage. De prijs hangt alleen af van
-  de duur: 60 min € 90 · 90 min € 130 · 120 min € 170.
+  de duur: 60 min € 90 · 90 min € 130 · 120 min € 170. Door Danny bevestigd
+  op 29-12-2026.
+- Een **strippenkaart**: vijf behandelingen vooraf en de zesde erbij, of acht
+  vooraf en tien krijgen. Een jaar geldig, voorrijkosten komen er los bij. Kan
+  ook voor duomassages gebruikt worden. Betalen gaat ter plaatse, net als bij
+  een gewone behandeling.
 - **Een stel** betaalt twee keer de behandeling en één keer reiskosten, en krijgt
   de dubbele tijd mee naar Cal.com (2 × 90 min = `duration=180`).
 - **Op locatie werkt La Main alleen bij vrouwen en bij stellen.** Kiest iemand
@@ -112,9 +123,10 @@ locatie) adres → overzicht.
 - Buiten het werkgebied of boven 35 minuten reistijd kan er nooit direct geboekt
   worden; daar staat dat de klant contact opneemt.
 
-De reiskosten: € 0,39 per kilometer heen én terug vanaf Helmond (hemelsbreed ×
-1,35), plus een reistijdtoeslag van € 0 tot 10 minuten, € 15 tot 20 minuten en
-€ 30 tot 35 minuten.
+De voorrijkosten zijn **€ 20 vast**, ongeacht de afstand, binnen een werkgebied
+van twaalf gemeenten rond Brandevoort. Een stel betaalt dat één keer samen,
+want ze rijdt maar één keer. Verder weg is maatwerk: daar staat op de pagina
+een telefoonnummer en een mailknop in plaats van een boekknop.
 
 Alles wat je wilt wijzigen staat in `CONFIG` bovenin het laatste script van
 `la-main-opzetjes\pagina-h\index.html`. Het inrichtblad van Cal.com staat in
@@ -143,11 +155,11 @@ bij "In de salon" en "Op locatie".
 
 ## Wat nog ontbreekt
 
-- De prijzen van **90 en 120 minuten**. Alleen € 90 voor 60 minuten is door
-  Danny bevestigd; € 130 en € 170 zijn nog een aanname.
 - **De productfoto van de olie.** Zolang die er niet is, staat de olietekst in
   één kolom in het midden; met foto wordt het weer twee kolommen.
 - **Haar verhaal.** Naam en portret staan er sinds 15-10, maar opleiding,
   ervaring en waarom ze dit doet nog niet. De vragen staan in
   `C:\Users\Robbi\Projects\la-main-opzetjes\VRAGEN-VOOR-LA-MAIN.md`.
-- Annuleringsvoorwaarden, KvK- en btw-nummer, privacyverklaring.
+- Een privacyverklaring. Het KvK-nummer (93906803) staat sinds 29-12 onderaan.
+  Annuleringsvoorwaarden komen er bewust niet: besluit van Danny, 29-12-2026.
+- In het menu bovenaan staat nog geen verwijzing naar de strippenkaart.
