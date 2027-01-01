@@ -902,8 +902,23 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
       '</div>';
   }
 
+  /* ---------- meten (Umami) ----------
+     Telt per bezoek één keer hoe ver iemand in de planner komt, en of er
+     op "Kies een tijd" is geklikt. Er gaan alleen de stap, de plek en de
+     duur mee: nooit een adres, postcode, soort massage of voor wie. */
+  var gemeten = {};
+  function meet(naam, extra){
+    if(gemeten[naam]) return;
+    gemeten[naam] = true;
+    try { if(window.umami) window.umami.track(naam, extra); } catch(fout){}
+  }
+  function meetStap(){ if(S.stap > 0) meet('planner-stap-' + stappen()[S.stap], {plek:S.soort || 'nog niet gekozen'}); }
+  paneel.addEventListener('click', function(e){
+    if(e.target.closest('a[href^="' + CONFIG.cal.basis + '"]')) meet('planner-kies-een-tijd', {plek:S.soort, minuten:beh().duur});
+  });
+
   function renderSamenvatting(){ samenvatting.innerHTML = samenvattingHtml(); }
-  function render(){ renderPaneel(); renderSamenvatting(); }
+  function render(){ renderPaneel(); renderSamenvatting(); meetStap(); }
 
   /* Houd de bovenkant van het formulier in beeld na een stap. */
   function paneelInBeeld(){
@@ -993,6 +1008,23 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
   }).join('');
 
   render();
+})();
+</script>
+<!-- Umami: bezoek, kliks en planner. Telt alleen op la-main.nl zelf. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="4c5c14f4-9b9c-4bb5-8cbe-9f1e79d90af5" data-domains="la-main.nl,www.la-main.nl"></script>
+<script>
+(function(){
+  function meet(naam){ try { if(window.umami) window.umami.track(naam); } catch(fout){} }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]');
+    if(!a) return;
+    var h = a.getAttribute('href');
+    if(h.indexOf('tel:') === 0) meet('klik-bellen');
+    else if(h.indexOf('mailto:') === 0) meet('klik-mailen');
+    else if(h === '#afspraak') meet('klik-boek-een-massage');
+  });
+  var film = document.querySelector('#film video');
+  if(film) film.addEventListener('play', function(){ meet('film-afgespeeld'); }, {once:true});
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "65ed7a2dd04745adbeef3852858d775b"}'></script><!-- End Cloudflare Web Analytics -->
