@@ -308,6 +308,12 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
 .veld textarea{resize:vertical;min-height:70px}
 .veld .fout{display:block;margin-top:6px;font-size:16px;color:var(--fout)}
 
+.akkoord{display:flex;gap:14px;align-items:flex-start;margin-top:22px;font-size:18px;line-height:1.45;cursor:pointer}
+.akkoord input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--espresso);cursor:pointer}
+.akkoord input:focus-visible{outline:2px solid var(--espresso);outline-offset:3px}
+.akkoord-fout{margin:8px 0 0 36px;font-size:16px;color:var(--fout)}
+.p-privacy{margin-top:14px}
+.p-privacy a,.voet-onder a{text-decoration:underline;text-underline-offset:3px}
 .melding{padding:12px 16px;border:1px solid #B98F74;background:#F4ECE3;font-size:18px;line-height:1.45;margin-bottom:20px}
 .reis{margin-top:26px;padding:4px 18px;border:1px solid var(--lijn);background:var(--wit)}
 .reis > p{padding:14px 0;font-size:18px}
@@ -537,6 +543,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
     <div class="voet-onder kl">
       <span>© 2026 La Main</span>
       <span>Zakelijk adres: Malcushoeve 6, 5708 TH Helmond · behandelingen in Eindhoven en Nuenen · KvK 93906803</span>
+      <span><a href="privacy.html">Privacyverklaring</a></span>
     </div>
   </div>
 </footer>
@@ -691,7 +698,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
   }
 
   /* ---------- toestand ---------- */
-  var S = {stap:0, soort:null, massage:null, wie:null, beh:null, straat:'', postcode:'', plaats:'', reis:null, toonFouten:false, melding:''};
+  var S = {stap:0, soort:null, massage:null, wie:null, beh:null, straat:'', postcode:'', plaats:'', reis:null, akkoord:false, toonFouten:false, melding:''};
 
   var paneel = document.getElementById('paneel');
   var samenvatting = document.getElementById('samenvatting');
@@ -806,6 +813,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
       regels.push('In de salon in ' + salon().plaats + ', ' + salon().adres);
     }
     regels.push('Totaal ' + euro(totaal()));
+    if(akkoordNodig() && S.akkoord) regels.push('Toestemming gegeven om de keuze voor een zwangerschapsmassage te gebruiken');
     regels.push('(berekend op la-main.nl)');
     return regels.join('\n');
   }
@@ -813,6 +821,10 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
   function adresRegel(){
     return S.straat.trim() + ', ' + S.postcode.trim().toUpperCase() + ' ' + S.plaats.trim();
   }
+
+  /* De keuze voor een zwangerschapsmassage zegt iets over iemands gezondheid.
+     Daarvoor vraagt de planner eerst uitdrukkelijke toestemming (AVG). */
+  function akkoordNodig(){ return !!massage() && massage().id === 'zwanger'; }
 
   /* De link naar Cal.com: het afspraaktype van de plek, de gekozen duur
      en de berekening als notitie. Bij op locatie gaat het adres van de
@@ -875,6 +887,9 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
       var link = calLink();
       return '<div class="samenvatting" style="border-top:0;padding-top:0">' + samenvattingHtml() + '</div>' +
         '<p class="zacht klein-p" style="margin-top:22px">Hierna kies je zelf een dag en tijd. De berekening hierboven gaat als notitie mee, dus je hoeft niets over te typen.</p>' +
+        (link && akkoordNodig() ? '<label class="akkoord"><input type="checkbox" id="v-akkoord"' + (S.akkoord ? ' checked' : '') + (S.toonFouten && !S.akkoord ? ' aria-invalid="true" aria-describedby="akkoord-fout"' : '') + '><span>La Main mag mijn keuze voor een zwangerschapsmassage gebruiken voor deze afspraak. Die keuze zegt iets over mijn gezondheid.</span></label>' +
+          (S.toonFouten && !S.akkoord ? '<p class="akkoord-fout" id="akkoord-fout" role="alert">Zet eerst een vinkje, dan kun je een tijd kiezen.</p>' : '') : '') +
+        '<p class="zacht klein-p p-privacy">Lees in de <a href="privacy.html" target="_blank" rel="noopener">privacyverklaring</a> hoe we met je gegevens omgaan.</p>' +
         (link ? '' : '<p class="melding" style="margin-top:18px">De online agenda wordt op dit moment ingericht. Tot die tijd gaat een afspraak maken per telefoon of e-mail.</p>');
     }
     return '';
@@ -895,7 +910,9 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
       '<div class="p-voet">' +
         (S.stap > 0 ? '<button type="button" class="knop rand" data-actie="terug">Terug</button>' : '') +
         (laatste
-          ? (link
+          ? (link && akkoordNodig() && !S.akkoord
+              ? '<button type="button" class="knop vol rechts" data-actie="akkoord-eerst">Kies een tijd</button>'
+              : link
               ? '<a class="knop vol rechts" href="' + esc(link) + '" target="_blank" rel="noopener">Kies een tijd</a>'
               : '<span class="knop vol rechts" aria-disabled="true" style="opacity:.4">Agenda volgt</span>')
           : (id === 'adres' || !Object.keys(f).length ? '<button type="button" class="knop vol rechts" data-actie="verder">Verder</button>' : '')) +
@@ -950,16 +967,24 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
     var actie = knop.dataset.actie, id = stappen()[S.stap];
     S.melding = '';
     if(actie === 'soort'){ S.soort = knop.dataset.waarde; S.toonFouten = false; }
-    else if(actie === 'massage'){ S.massage = knop.dataset.waarde; S.toonFouten = false; }
+    else if(actie === 'massage'){ S.massage = knop.dataset.waarde; S.akkoord = false; S.toonFouten = false; }
     else if(actie === 'wie'){ S.wie = knop.dataset.waarde; S.toonFouten = false; }
     else if(actie === 'beh'){ S.beh = knop.dataset.waarde; S.toonFouten = false; }
     else if(actie === 'terug'){ S.stap = Math.max(0, S.stap - 1); S.toonFouten = false; render(); paneelInBeeld(); return; }
+    else if(actie === 'akkoord-eerst'){ S.toonFouten = true; renderPaneel(); document.getElementById('v-akkoord').focus(); return; }
     else if(actie === 'verder'){
       if(Object.keys(fouten(id)).length){ S.toonFouten = true; render(); return; }
       volgende();
       return;
     }
     naKeuze();
+  });
+
+  paneel.addEventListener('change', function(e){
+    if(e.target.id !== 'v-akkoord') return;
+    S.akkoord = e.target.checked; S.toonFouten = false;
+    renderPaneel();
+    document.getElementById('v-akkoord').focus({preventScroll:true});
   });
 
   paneel.addEventListener('input', function(e){
@@ -986,7 +1011,7 @@ body.menu-open .nav{background:rgba(40,27,20,.97)}
       S.stap = 1;
     }
     if(kies.dataset.kiesMassage){
-      S.massage = kies.dataset.kiesMassage;
+      S.massage = kies.dataset.kiesMassage; S.akkoord = false;
       S.stap = S.soort ? stappen().indexOf('behandeling') : 0;
     }
     if(kies.dataset.kiesBeh){
